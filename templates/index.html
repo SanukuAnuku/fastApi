@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FastAPI Template</title>
+    <link href="{{ url_for('static', path='/styles.css') }}" rel="stylesheet">
+</head>
+<body>
+      <h1>Geeks for Geeks</h1>
+    {% if message != {} %}
+    <p>Welcome to the FastAPI application!</p>
+    {% else %}
+    <p>Not items</p>
+    {% endif %}
+
+    {% for k,v in message.items() %}
+        <p>{{ k, v}}</p>
+    {% endfor %}
+
+    <form action="http://127.0.0.1:10000/upload/" method="POST" enctype="multipart/form-data">
+        <label for="files">Choose files:</label>
+        <input type="file" id="files" name="files" accept=".jpg,.jpeg,.png,.pdf" multiple>
+        <br><br>
+        <input type="submit" value="Upload">
+    </form>
+
+</body>
+</html>
