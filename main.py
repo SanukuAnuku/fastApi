@@ -1,4 +1,3 @@
-#uvicorn main:app --reload  для запуска
 import uvicorn
 from pydantic import BaseModel
 from fastapi import FastAPI, Request, UploadFile, File
