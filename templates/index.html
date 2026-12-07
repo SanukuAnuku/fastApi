@@ -6,7 +6,11 @@
     <link href="{{ url_for('static', path='/styles.css') }}" rel="stylesheet">
 </head>
 <body>
-      <h1>Geeks for Geeks</h1>
+    <h1>Geeks for Geeks</h1>
+    <h1>{{ message }}</h1>
+    <p>Redis status: {{ redis_status }}</p>
+
+
     {% if message != {} %}
     <p>Welcome to the FastAPI application!</p>
     {% else %}
@@ -14,7 +18,7 @@
     {% endif %}
 
     {% for k,v in message.items() %}
-        <p>{{ k, v}}</p>
+    <p>{{ k, v}}</p>
     {% endfor %}
 
     <form action="http://127.0.0.1:10000/upload/" method="POST" enctype="multipart/form-data">
@@ -23,6 +27,8 @@
         <br><br>
         <input type="submit" value="Upload">
     </form>
+
+    <span>{{visit_count }}</span>
 
 </body>
 </html>

@@ -1,12 +1,11 @@
 #uvicorn main:app --reload  для запуска
-
+import uvicorn
 from pydantic import BaseModel
 from fastapi import FastAPI, Request, UploadFile, File
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from typing import List, Annotated
-import redis
 from services.redis_stats import r, init_visits, get_visits, increment_visit
 from pyexpat.errors import messages
 
@@ -31,24 +30,20 @@ user = User(name="Base", items=items)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
-r = redis.Redis(
-    host="localhost",
-    port=6379,
-    db=0,
-    decode_responses=True,
-    socket_timeout=5,
-)
 
 
 @app.get("/", response_class=HTMLResponse)
 async def read_root(request: Request):
     connected = r.ping()
     if connected:
+        increment_visit()
         print("Connected")
+        count_visits = get_visits()
     else:
         print("Disconnected")
+        count_visits = "Пока эта функция не доступна"
     message = user.items
-    return templates.TemplateResponse(request, "index.html", {"message": items})
+    return templates.TemplateResponse(request, "index.html",{"message": message, "redis_status": connected, "visit_count": count_visits})
 
 
 
@@ -91,3 +86,11 @@ async def delete_item(item_id: int):
         deleted_item = items.pop(item_id)
         return {"message": "Item deleted", "item": deleted_item}
     return {"error": "Item not found"}
+
+@app.on_event("startup")
+def startup_event():
+    init_visits()
+
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="localhost", port=11000)
